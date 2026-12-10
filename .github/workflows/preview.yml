@@ -40,9 +40,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: node_modules/.astro
-          key: astro-assets-${{ hashFiles('src/artwork-originals/**', 'src/assets/**') }}
+          key: astro7-assets-${{ hashFiles('src/artwork-originals/**', 'src/assets/**') }}
           restore-keys: |
-            astro-assets-
+            astro7-assets-
 
       # Kein blockierender i18n-Check hier — die Vorschau soll auch einen (noch)
       # unvollständigen Stand zeigen. Der Merge-Gate-Check läuft in ci.yml.
