@@ -18,6 +18,9 @@ const API_KEY = process.env.YOUTUBE_API_KEY;
 // Playlist-ID ist kein Geheimnis (öffentliche Playlist) -> Default im Code, per Env überschreibbar.
 const PLAYLIST_ID = process.env.YOUTUBE_PLAYLIST_ID || 'PLnPh7WJws0tvL1YjGYImlOt2bt4J4oNXE';
 
+// Die Videos-Seite zeigt eine Auswahl der Playlist: Diese IDs erscheinen nicht in der Liste.
+const NOT_LISTED = new Set(['GuYoEa88jBs']);
+
 const keepExisting = (grund) => {
   const vorhanden = fs.existsSync(OUT);
   console.warn(`gen-videos: ${grund} -> bestehende Liste bleibt (${vorhanden ? 'vorhanden' : 'FEHLT!'}).`);
@@ -56,6 +59,7 @@ async function fetchAll() {
       const title = it.snippet?.title || '';
       // Gelöschte/private Einträge überspringen (nicht abspielbar).
       if (!id || priv === 'private' || title === 'Private video' || title === 'Deleted video') continue;
+      if (NOT_LISTED.has(id)) continue;
       videos.push({ id, title: decode(title).trim() });
     }
     pageToken = data.nextPageToken || '';
