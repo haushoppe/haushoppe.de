@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 // E2E gegen die gebauten statischen Sites: dist-de (haushoppe.de) auf :4321, dist-art
 // (haushoppe.art) auf :4322. Projekte `de`/`en` (Desktop) + `de-mobile` (iPhone) für die
-// mobilen Sonderlocken. Server via python http.server (kein Extra-Dependency).
+// mobilen Sonderlocken. Server: e2e/serve.mjs (kein Extra-Dependency).
 const DE = 'http://localhost:4321';
 const EN = 'http://localhost:4322';
 const CI = !!process.env.CI;
@@ -21,8 +21,8 @@ export default defineConfig({
     ignoreHTTPSErrors: true,
   },
   webServer: [
-    { command: 'python3 -m http.server 4321 --directory dist-de', url: DE, reuseExistingServer: !CI, timeout: 60_000 },
-    { command: 'python3 -m http.server 4322 --directory dist-art', url: EN, reuseExistingServer: !CI, timeout: 60_000 },
+    { command: 'node e2e/serve.mjs dist-de 4321', url: DE, reuseExistingServer: !CI, timeout: 60_000 },
+    { command: 'node e2e/serve.mjs dist-art 4322', url: EN, reuseExistingServer: !CI, timeout: 60_000 },
   ],
   projects: [
     // Sprachspezifische Tests tragen ein Tag (@de-only / @en-only) und werden über grepInvert

@@ -5,7 +5,7 @@ Ziel: **alles**, was wir in die Seite programmiert haben, gegen Regressionen abs
 ## Infrastruktur
 - **Runner:** `@playwright/test` gegen die gebauten statischen Sites.
 - **Zwei Sprachen = zwei Server:** `dist-de` auf `:4321` (haushoppe.de), `dist-art` auf `:4322` (haushoppe.art). Zwei Playwright-`projects` (`de`, `en`), jeweils eigener `baseURL`. Zusätzlich Projekte für **Mobile** (iPhone-Viewport).
-- **Server:** `python3 -m http.server` je dist-Ordner (kein Extra-Dependency), via `webServer`-Array.
+- **Server:** `e2e/serve.mjs` je dist-Ordner (kein Extra-Dependency), via `webServer`-Array.
 - **Build vorab:** `npm run build` (beide Sprachen). In CI mit demselben Astro-Bild-Cache wie deploy.yml (Content-Hash-Key), damit der Lauf schnell ist.
 - **npm-Scripts:** `e2e` (headless), `e2e:ui`, `e2e:report`.
 

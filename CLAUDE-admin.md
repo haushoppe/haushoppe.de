@@ -145,7 +145,7 @@ Arbeitsweise: auf einem **Branch** entwickeln, lokal `npm run build` + `npm run 
 
 ## 11. Tests (Playwright)
 
-- `e2e/` — Projekte `de`/`en` (Desktop) + `de-mobile`/`en-mobile`; `playwright.config.ts` serviert `dist-de` (:4321) und `dist-art` (:4322) via `python3 -m http.server`. Also **erst bauen**, dann `npm run e2e`.
+- `e2e/` — Projekte `de`/`en` (Desktop) + `de-mobile`/`en-mobile`; `playwright.config.ts` serviert `dist-de` (:4321) und `dist-art` (:4322) via `e2e/serve.mjs`. Also **erst bauen**, dann `npm run e2e`.
 - **Katalog-Zähler sind bewusste Invarianten** (fangen versehentlichen Datenverlust). Bei jedem neuen/entfernten Werk mitziehen: Gesamtzahl in `e2e/gallery.spec.ts`, Kategorie-Zahl in `e2e/helpers/site.ts`, Holzschnitt-Zahl in `e2e/pricing.spec.ts`.
 - **Sprachspezifische Tests** tragen ein Tag (`@de-only`/`@en-only`) und werden per `grepInvert` aus dem anderen Projekt gefiltert — kein Laufzeit-`test.skip`, keine „skipped"-Meldung.
 - `/api/*`-404 im statischen Test-Server ist erwartet (Functions gibt es nur produktiv).
