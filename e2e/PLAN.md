@@ -36,7 +36,7 @@ Ziel: **alles**, was wir in die Seite programmiert haben, gegen Regressionen abs
 
 ### 5. Videos (`videos.spec`)
 - **SR-only `h1` „Videos"** vorhanden; **kein** großer sichtbarer Player-Titel (`.vg__player-title` existiert nicht mehr).
-- YouTube-Facade: Poster sichtbar, Klick lädt `<iframe>` (youtube-nocookie).
+- YouTube-Facade: Poster aus eigener Auslieferung sichtbar, Klick lädt `<iframe>` (youtube-nocookie).
 - Playlist/Karussell: Thumbnails vorhanden; **Klick auf Thumbnail wechselt oben das Video und scrollt die Seite NICHT** (Scroll-Position bleibt) + aktive Kachel `aria-current=true` + „Wird abgespielt"-Badge.
 - Pfeile = geteilte `CarouselArrow` (`.carousel-arrow`), Punkte = geteilte `.carousel-dot` (rund).
 - Desktop (≥1000px): Playlist **rechts** neben dem Player (Grid 2 Spalten), Punkte ausgeblendet, Pfeile oben/unten. Mobil: gestapelt, horizontales Scrollen + Punkte.
@@ -56,7 +56,7 @@ Ziel: **alles**, was wir in die Seite programmiert haben, gegen Regressionen abs
 - Neue **Nummern-Vergabe**: Plovdiv `2015-10`, wintermärchen `2015-11`, porträt 1 `2016-10`, porträt 2 `2016-11` als Badge.
 
 ### 8. Ordinals (`ordinals.spec`)
-- 5 Ordinal-Detailseiten: schwarze Bühne (`.ordinal-content`), Eyebrow „REVEALED …", `<iframe>` (ordinals.com/ordinalsbot), Buy-Link (gamma.io) `target=_blank rel=noopener`.
+- 5 Ordinal-Detailseiten: schwarze Bühne (`.ordinal-content`), Eyebrow „REVEALED …", Standbild, nach Klick `<iframe>` (ordinals.com), Buy-Link (gamma.io) `target=_blank rel=noopener`.
 - **Kein** „Unverbindlich anfragen"-Button, **kein** Preis.
 - Dunkles Theme (`body.theme-invert`), Layout `bleed`.
 

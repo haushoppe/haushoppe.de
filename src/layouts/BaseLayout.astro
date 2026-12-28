@@ -115,9 +115,6 @@ const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [gall
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    {/* Video-Poster (YouTube-Facades: Doku-Reihe, Videos-Seite) laden von i.ytimg.com —
-        die Verbindung vorab aufbauen spart den Handshake beim ersten Poster. */}
-    <link rel="preconnect" href="https://i.ytimg.com" />
     <ClientRouter />
     {/* "<" als Unicode-Escape serialisieren, damit kein Inhalts-String (z. B. ein Werktitel mit
         schließendem script-Tag) das Inline-Script vorzeitig beenden und Markup injizieren kann. */}
@@ -141,6 +138,7 @@ const jsonLdItems = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [gall
         astro:page-load-Listener selbst und feuern nach JEDEM View-Transition-Wechsel neu. */}
     <script>
       import '../scripts/yt-facade.js';
+      import '../scripts/click-to-load.js';
       import '../scripts/gallery.js';
       import '../scripts/view-transitions.js';
       import '../scripts/hero-autoplay.js';

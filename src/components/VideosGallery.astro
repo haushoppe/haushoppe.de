@@ -5,7 +5,9 @@
 // scrollt sanft zum Anfang. YouTube-Klick-Facade: iframe erst beim Klick.
 // Daten: src/data/videos.json. Styles is:global (.vg__*), damit sie auch für die per
 // JS erzeugten Punkte greifen.
+import { Image } from 'astro:assets';
 import videos from '../data/videos.json';
+import { videoPoster } from '../lib/video-posters';
 import CarouselArrow from './CarouselArrow.astro';
 
 interface Props {
@@ -21,6 +23,8 @@ const t =
 // mindestens ein Video für Player + Karussell.
 if (!videos.length) throw new Error('src/data/videos.json ist leer — die Videos-Seite braucht mindestens ein Video (scripts/gen-videos.mjs prüfen).');
 const first = videos[0];
+const firstPoster = videoPoster(first.id);
+const slides = videos.map((v) => ({ ...v, poster: videoPoster(v.id) }));
 const embed = (id: string) =>
   `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1`;
 ---
@@ -29,15 +33,9 @@ const embed = (id: string) =>
   <div class="vg__player-wrap">
     <div class="yt-facade vg__player" data-testid="video-player" data-src={embed(first.id)} data-title={first.title} style="aspect-ratio: 16 / 9">
       <button type="button" class="yt-facade__btn" aria-label={`${t.play}: ${first.title}`}>
-        <img
-          class="yt-facade__poster"
-          src={`https://i.ytimg.com/vi/${first.id}/maxresdefault.jpg`}
-          alt={first.title}
-          width="1280"
-          height="720"
-          loading="eager"
-          decoding="async"
-        />
+        {firstPoster && (
+          <Image class="yt-facade__poster" src={firstPoster} alt={first.title} widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 860px" loading="eager" />
+        )}
         <span class="yt-facade__play" aria-hidden="true"></span>
       </button>
     </div>
@@ -46,7 +44,7 @@ const embed = (id: string) =>
   <div class="vg__carousel" data-testid="video-carousel">
     <ul class="vg__track">
       {
-        videos.map((v, i) => (
+        slides.map((v, i) => (
           <li class="vg__slide">
             <button
               type="button"
@@ -58,14 +56,7 @@ const embed = (id: string) =>
               aria-current={i === 0 ? 'true' : undefined}
             >
               <span class="vg__thumb-media">
-                <img
-                  src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`}
-                  alt={v.title}
-                  width="480"
-                  height="360"
-                  loading="lazy"
-                  decoding="async"
-                />
+                {v.poster && <Image src={v.poster} alt={v.title} width={480} loading="lazy" />}
                 <span class="vg__play" aria-hidden="true" />
                 <span class="vg__badge">{t.nowPlaying}</span>
               </span>

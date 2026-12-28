@@ -86,16 +86,14 @@ export async function onRequestPost({ request, env }) {
   }
 
   const data = { name, orderId, email, works, reason, receivedAt, iso: now.toISOString() };
-  // Eingang zusätzlich ins Function-Log stempeln (Cloudflare-Logs) — die Erklärung ist rechtlich
-  // bindend und darf nicht spurlos verschwinden, falls der Mailversand scheitert.
-  console.log('widerruf', JSON.stringify(data));
-
   // Erfolg NUR melden, wenn BEIDE Mails (Eingangsbestätigung an den Kunden nach § 356a Abs. 4 +
   // Kopie an team@haushoppe.de als dauerhafte Ablage) von Resend angenommen wurden. Sonst sieht
   // der Kunde den Fehlerhinweis mit dem E-Mail-Fallback statt einer falschen Erfolgsmeldung.
-  const results = await sendWithdrawalEmails(env, data, lang).catch((e) => ({ error: String((e && e.message) || e) }));
-  if (!results || !results.customer || !results.merchant) {
-    console.log('widerruf mail_failed', JSON.stringify(results));
+  const results = (await sendWithdrawalEmails(env, data, lang).catch(() => null)) || {};
+  // Ins Protokoll kommen nur Zeitpunkt und Versandstatus: Die Angaben des Kunden gehören nicht
+  // hinein, und die Fehlertexte von Resend können seine Adresse enthalten.
+  console.log('widerruf', JSON.stringify({ iso: data.iso, customer: Boolean(results.customer), merchant: Boolean(results.merchant) }));
+  if (!results.customer || !results.merchant) {
     return json({ error: 'mail_failed' }, 502);
   }
 

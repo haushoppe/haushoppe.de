@@ -54,6 +54,11 @@ test('Button-Lösung: PayPal gibt nur frei, erst „Zahlungspflichtig bestellen"
   await page.goto(`/portfolio/${s.work.woodcut}/`);
   const buy = page.getByTestId('paypal-buy');
   await buy.scrollIntoViewIfNeeded();
+  const open = page.getByTestId('paypal-open');
+  await expect(open).toBeVisible();
+  expect(sdkUrl).toBe('');
+  await open.click();
+  await expect(open).toBeHidden();
   const fake = page.getByTestId('fake-paypal');
   await expect(fake).toBeVisible();
   expect(sdkUrl).toContain('commit=false');
@@ -121,6 +126,7 @@ test('Lieferadresse außerhalb Deutschlands: Hinweis auf E-Mail-Anfrage, keine K
 
   await page.goto(`/portfolio/${s.work.woodcut}/`);
   await page.getByTestId('paypal-buy').scrollIntoViewIfNeeded();
+  await page.getByTestId('paypal-open').click();
   await page.getByTestId('fake-paypal').click();
   const status = page.getByTestId('paypal-status');
   await expect(status).toBeVisible();
@@ -152,7 +158,19 @@ test('Testkauf-Seite: versteckt, 1-Cent-Testprodukt', async ({ page }, info) => 
   await expect(buy).toContainText(en ? '0.01 €' : '0,01 €');
   await expect(buy).not.toContainText('785');
   await buy.scrollIntoViewIfNeeded();
+  await page.getByTestId('paypal-open').click();
   await page.getByTestId('fake-paypal').click();
   await expect(page.getByTestId('paypal-order')).toBeVisible();
   expect(createBody.variant).toBe('test');
+});
+
+test('PayPal nicht erreichbar: Hinweis, und der Button steht für einen neuen Versuch bereit', async ({ page }, info) => {
+  await page.route('**/api/paypal/config', (r) =>
+    r.fulfill({ json: { enabled: true, clientId: 'test-client', currency: 'EUR', env: 'sandbox' } }),
+  );
+  await page.route('https://www.paypal.com/sdk/js**', (r) => r.abort());
+  await page.goto(`/portfolio/${site(info).work.woodcut}/`);
+  await page.getByTestId('paypal-open').click();
+  await expect(page.getByTestId('paypal-status')).toBeVisible();
+  await expect(page.getByTestId('paypal-open')).toBeVisible();
 });

@@ -96,9 +96,11 @@ Es gibt **keine** `artworks.json`, `artwork-meta.json`, `artworks-media.json`, `
 | `Header.astro` | Logo + Nav (aus `data/site.ts`) + Sprach-Flagge (Pendant via `paths.ts`) + Such-Icon; mobil Burger. |
 | `Footer.astro` | Marken-Spalte + Spalten Folgen/Galerie/Rechtliches + Baseline. Socials + Rechtstexte; Adresse/Telefon stehen bewusst nur auf Kontakt/Impressum. |
 | `Gallery.astro` | Kategorie-Filter + Grid; `src/scripts/gallery.js` veredelt zum absoluten Justified-Layout + Lazy-Reveal. `<Picture>` (astro:assets). |
-| `ArtworkBody.astro` | Detail-Inhalt: Bild + `ArtworkMeta` + (bei Holzschnitten) `WoodcutBuy` + „Unverbindlich anfragen"-mailto. Bei den 5 Ordinals stattdessen iframe-Bühne + Kauf-Link (invertiert). |
-| `WoodcutBuy.astro` | PayPal-Smart-Buttons (Direktkauf, fester Preis). Ohne konfigurierte Functions bleiben die Buttons weg → E-Mail-CTA übernimmt. |
-| `VideosGallery.astro` | Video-Seite aus `data/videos.json`; `yt-facade.js` lädt das `youtube-nocookie`-iframe erst per Klick. |
+| `ArtworkBody.astro` | Detail-Inhalt: Bild + `ArtworkMeta` + (bei Holzschnitten) `WoodcutBuy` + „Unverbindlich anfragen"-mailto. Bei den 5 Ordinals stattdessen Bühne mit Standbild + Kauf-Link (invertiert), das Werk lädt nach Klick von ordinals.com. |
+| `ClickToLoad.astro` | Inhalt eines fremden Anbieters (Google-Karte, REVEALED-Werke), der erst nach dem Klick lädt; der Hinweis nennt den Anbieter. Neue fremde Inhalte immer hierüber einbinden: Die Datenschutzerklärung sagt zu, dass vorher keine Verbindung entsteht (`e2e/third-party.spec.ts`). |
+| `RevealedLogo.astro` | Animierte Wortmarke REVEALED aus `public/media/revealed-logo/`. |
+| `WoodcutBuy.astro` | PayPal-Smart-Buttons (Direktkauf, fester Preis). Das PayPal-SDK lädt erst mit dem Klick auf „Mit PayPal oder Karte bezahlen“. Ohne konfigurierte Functions bleibt der Button weg → E-Mail-CTA übernimmt. |
+| `VideosGallery.astro` | Video-Seite aus `data/videos.json`; `yt-facade.js` lädt das `youtube-nocookie`-iframe erst per Klick. Vorschaubilder liegen in `src/assets/video-poster/` und kommen aus `scripts/gen-video-posters.mjs` (läuft mit `npm run data`). |
 | `Home / AcquireArt / Kontakt / Vita / Page` | Rahmen für die jeweilige Seite; Inhalt als `<slot/>` aus dem passenden MDX. |
 | `Search.astro` | Pagefind-Overlay (Trigger `[data-search-trigger]`). |
 | `Lightbox.astro` | Zoom-Blättern auf Werk-Detailseiten. |

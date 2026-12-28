@@ -44,6 +44,7 @@ const t =
         framedDesc: 'The woodcut, numbered and hand-signed. High-quality HALBE® frame: aluminium magnetic frame, museum glass, acid-free passe-partout. Ready to hang.',
         dachNote: 'Online orders currently ship to addresses in Germany only. For other countries, please email us at team@haushoppe.de.',
         dach: 'We can currently only ship online orders to addresses in Germany. Nothing has been charged. For delivery to another country, please email us at team@haushoppe.de.',
+        pay: 'Pay with PayPal or card',
         secure: 'Secure payment via PayPal or card. PayPal shares your shipping address with us.',
         // Rechtlich zentral: Vertragsschluss erst mit Versand (die Bestätigung ist keine Annahme).
         contract: 'The contract of sale is concluded only upon shipment of the goods.',
@@ -70,6 +71,7 @@ const t =
         framedDesc: 'Der Holzschnitt, nummeriert und handsigniert. Hochwertiger Rahmen von HALBE®: Alu-Magnetrahmen, Museumsglas, säurefreies Passepartout. Fertig zum Aufhängen.',
         dachNote: 'Online-Bestellung derzeit nur mit Lieferadresse in Deutschland. Für andere Länder schreiben Sie uns bitte an team@haushoppe.de.',
         dach: 'Online-Bestellungen können wir derzeit nur an Lieferadressen in Deutschland versenden. Es wurde nichts abgebucht. Für eine Lieferung in ein anderes Land schreiben Sie uns bitte an team@haushoppe.de.',
+        pay: 'Mit PayPal oder Karte bezahlen',
         secure: 'Sichere Zahlung mit PayPal oder Karte. PayPal übermittelt uns Ihre Lieferadresse.',
         contract: 'Der Kaufvertrag kommt erst mit dem Versand der Ware zustande.',
         confirmIntro: 'Zahlung freigegeben. Es wurde noch nichts abgebucht. Ihre Bestellung:',
@@ -128,7 +130,8 @@ const t =
     </fieldset>
     <p class="wc-buy__note">{t.note}</p>
   </div>
-  <div class="wc-buy__buttons" data-testid="paypal-buttons"></div>
+  <button type="button" class="btn btn--dark wc-buy__open" data-testid="paypal-open" hidden>{t.pay}</button>
+  <div class="wc-buy__buttons" data-testid="paypal-buttons" tabindex="-1" hidden></div>
   <div class="wc-buy__confirm" data-testid="paypal-confirm" hidden>
     <p class="wc-buy__confirm-intro">{t.confirmIntro}</p>
     <p class="wc-buy__summary" data-testid="paypal-summary"></p>
@@ -158,6 +161,7 @@ const t =
     }
     if (!section) section = document.querySelector('.wc-buy');
     if (!section) return;
+    const openBtn = section.querySelector('.wc-buy__open');
     const mount = section.querySelector('.wc-buy__buttons');
     const confirmEl = section.querySelector('.wc-buy__confirm');
     const summaryEl = section.querySelector('.wc-buy__summary');
@@ -173,46 +177,48 @@ const t =
     };
 
     // Server-Config holen (Client-ID + sandbox/live). Fehlt sie (keine Functions/kein Key),
-    // bleibt die Box ohne Buttons — der E-Mail-CTA darunter übernimmt. Ist das SDK schon geladen
-    // (Rückkehr per View Transition), direkt rendern statt es erneut einzuhängen.
-    function boot() {
-      fetch('/api/paypal/config')
+    // bleibt die Box ohne Bezahl-Button — der E-Mail-CTA darunter übernimmt.
+    let cfg = null;
+    fetch('/api/paypal/config')
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (cfg) {
-        if (!cfg || !cfg.enabled || !cfg.clientId) return;
-        if (window.paypal && window.paypal.Buttons) {
-          renderButtons();
-          return;
-        }
-        const params = new URLSearchParams({
-          'client-id': cfg.clientId,
-          currency: cfg.currency || 'EUR',
-          intent: 'capture',
-          // Nur Freigabe: PayPal beschriftet seinen Abschluss mit „Weiter" statt „Jetzt bezahlen",
-          // die Bestellung gibt danach der eigene Button ab (Button-Lösung, siehe Kopfkommentar).
-          commit: 'false',
-          components: 'buttons',
-        });
-        const sdk = document.createElement('script');
-        sdk.src = 'https://www.paypal.com/sdk/js?' + params.toString();
-        sdk.onload = renderButtons;
-        document.head.appendChild(sdk);
+      .then(function (c) {
+        if (!c || !c.enabled || !c.clientId) return;
+        cfg = c;
+        openBtn.hidden = false;
       })
       .catch(function () {});
-    }
 
-    // Das PayPal-SDK (~44 KiB) erst laden, wenn die Kaufbox in Sichtweite kommt: Besucher, die nie
-    // dorthin scrollen, holen es gar nicht. rootMargin startet es kurz vorher.
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(function (entries) {
-        for (let i = 0; i < entries.length; i++) {
-          if (entries[i].isIntersecting) { io.disconnect(); boot(); return; }
-        }
-      }, { rootMargin: '400px 0px' });
-      io.observe(section);
-    } else {
-      boot();
-    }
+    // Das PayPal-SDK lädt erst mit dem Klick auf „Mit PayPal oder Karte bezahlen": Vorher erfährt
+    // PayPal nichts vom Besuch. Ist es schon geladen (Rückkehr per View Transition), direkt rendern.
+    openBtn.addEventListener('click', function () {
+      openBtn.hidden = true;
+      statusEl.hidden = true;
+      mount.hidden = false;
+      mount.focus();
+      if (window.paypal && window.paypal.Buttons) {
+        renderButtons();
+        return;
+      }
+      const params = new URLSearchParams({
+        'client-id': cfg.clientId,
+        currency: cfg.currency || 'EUR',
+        intent: 'capture',
+        // Nur Freigabe: PayPal beschriftet seinen Abschluss mit „Weiter" statt „Jetzt bezahlen",
+        // die Bestellung gibt danach der eigene Button ab (Button-Lösung, siehe Kopfkommentar).
+        commit: 'false',
+        components: 'buttons',
+      });
+      const sdk = document.createElement('script');
+      sdk.src = 'https://www.paypal.com/sdk/js?' + params.toString();
+      sdk.onload = renderButtons;
+      sdk.onerror = function () {
+        sdk.remove();
+        mount.hidden = true;
+        openBtn.hidden = false;
+        showStatus(failedMsg, false);
+      };
+      document.head.appendChild(sdk);
+    });
 
     // Freigegebene PayPal-Bestellung. Solange sie offen ist, ist die Ausführung gesperrt, weil der
     // Betrag der Freigabe feststeht.
@@ -386,11 +392,15 @@ const t =
     letter-spacing: 0.02em;
     color: #6a6a6a;
   }
+  .wc-buy__open {
+    width: 100%;
+  }
   /* Reserviert etwas Höhe, damit beim Nachladen der Buttons nichts springt. Eigener Stacking-Context
      (isolation): der von PayPal im iframe gesetzte hohe z-index bleibt darin gefangen und kann den
      sticky Header nicht mehr überdecken. Der Checkout-Popup hängt an <body> und bleibt frei oben. */
   .wc-buy__buttons {
     min-height: 3rem;
+    outline: none;
     isolation: isolate;
   }
   /* Kleingedrucktes (Zahlung, Versandraum, Vertragsschluss) als EIN Absatz, eine Größe. */
