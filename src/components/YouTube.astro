@@ -5,6 +5,7 @@
 // Nutzung in MDX: <YouTube id="ABC123" title="…" />  oder  <YouTube playlist="PL…" title="…" />
 import { Image } from 'astro:assets';
 import { videoPoster } from '../lib/video-posters';
+import { youtubeNote } from '../lib/youtube-note';
 
 interface Props {
   id?: string;
@@ -21,13 +22,14 @@ const label = playlist ? `Playlist abspielen: ${title}` : `Video abspielen: ${ti
 ---
 
 <div class="yt-facade" data-src={src} data-title={title} style="aspect-ratio:16/9">
-  <button type="button" class="yt-facade__btn" aria-label={label}>
+  <button type="button" class="yt-facade__btn" aria-label={`${label}. ${youtubeNote}`}>
     {poster ? (
       <Image class="yt-facade__poster" src={poster} alt={title} widths={[480, 960, 1280]} sizes="(max-width: 720px) 92vw, 560px" loading="lazy" />
     ) : (
       <span class="yt-facade__poster yt-facade__poster--empty" aria-hidden="true" />
     )}
     <span class="yt-facade__play" aria-hidden="true"></span>
+    <span class="yt-facade__note" data-testid="youtube-note">{youtubeNote}</span>
   </button>
 </div>
 

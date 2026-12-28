@@ -40,6 +40,16 @@ test('Kein Kontakt zu fremden Anbietern ohne Klick', async ({ page }, info) => {
   expect([...hosts]).toEqual([]);
 });
 
+test('Videos nennen YouTube und Google vor dem Klick', async ({ page }, info) => {
+  const work = langOf(info) === 'en' ? 'atlantis-4-element-fire-2026' : 'atlantis-4-element-feuer-2026';
+  for (const path of [site(info).routes.videos, `/portfolio/${work}/`]) {
+    await page.goto(path);
+    const note = page.getByTestId('youtube-note').first();
+    await expect(note).toBeVisible();
+    await expect(note).toContainText('YouTube (Google)');
+  }
+});
+
 test('Karte lädt erst nach Klick, der Hinweis nennt Google', async ({ page }, info) => {
   await page.route('https://www.google.com/**', (r) => r.fulfill({ contentType: 'text/html', body: 'Karte' }));
   await page.goto(site(info).routes.contact);

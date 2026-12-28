@@ -8,6 +8,7 @@
 import { Image } from 'astro:assets';
 import videos from '../data/videos.json';
 import { videoPoster } from '../lib/video-posters';
+import { youtubeNote } from '../lib/youtube-note';
 import CarouselArrow from './CarouselArrow.astro';
 
 interface Props {
@@ -32,11 +33,12 @@ const embed = (id: string) =>
 <section class="vg" data-now-playing={t.nowPlaying}>
   <div class="vg__player-wrap">
     <div class="yt-facade vg__player" data-testid="video-player" data-src={embed(first.id)} data-title={first.title} style="aspect-ratio: 16 / 9">
-      <button type="button" class="yt-facade__btn" aria-label={`${t.play}: ${first.title}`}>
+      <button type="button" class="yt-facade__btn" aria-label={`${t.play}: ${first.title}. ${youtubeNote}`}>
         {firstPoster && (
           <Image class="yt-facade__poster" src={firstPoster} alt={first.title} widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 860px" loading="eager" />
         )}
         <span class="yt-facade__play" aria-hidden="true"></span>
+        <span class="yt-facade__note" data-testid="youtube-note">{youtubeNote}</span>
       </button>
     </div>
   </div>
