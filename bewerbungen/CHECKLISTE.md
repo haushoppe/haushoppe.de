@@ -6,12 +6,12 @@ Stand: 30.12.2026. „Bereit“ heißt: Unterlagen liegen im Ordner, es fehlt nu
 
 - [x] **Deutsche Grafik-Triennale Frechen 2027:** eingereicht am 27.09.2026, 2. Runde erreicht, Original eingesandt. Jetzt entscheidet die Jury. Ausstellung 18.06. bis 11.07.2027.
 - [x] **[Print Biennial Varna 2027](https://www.printbiennial.com/submission-form), Bulgarien:** eingereicht am 30.12.2026 über das Online-Formular, Meldung der Seite: „Thanks, we received your submission.“ Werk: Atlantis 4 (Element Feuer), Kontakt team@haushoppe.de, [Unterlagen](varna-2027/). Jetzt entscheidet die Jury. Bei Auswahl: Original ungerahmt in der Rolle, Eingang in Varna bis 26.05.2027, Hinweg auf eigene Kosten.
+- [x] **[QQArt Kunstpreis „Druck“](https://qqtec.art), Hilden:** eingereicht am 30.12.2026 per E-Mail von Johannes, Olaf in Kopie. Werke: Atlantis 4 (Element Feuer) und Reinkarnation, Kontakt team@haushoppe.de, [Unterlagen](qqart-druck-2027/). Eingangsbestätigung steht noch aus. 600 € je Kategorie, Ausstellung 04. bis 25.04.2027, Katalog, 25 % Provision.
 
 ## 1. Olaf: Kunstpreise und Ausstellungen
 
 | | Frist | Was | Stand | Nächster Schritt |
 |---|---|---|---|---|
-| [ ] | 31.01.2027 | **[QQArt Kunstpreis „Druck“](https://qqtec.art), Hilden.** Kostenlos, bis zu 2 Werke per E-Mail, 600 € je Kategorie, Ausstellung 04. bis 25.04., Katalog, 25 % Provision | **Bereit:** [Ordner](qqart-druck-2027/) | Ja von Johannes |
 | [ ] | 12.01. bis 19.01.2027, endet früher bei 1.000 Anmeldungen | **[Kunstpreis Sparkasse Karlsruhe „Rituale“](https://kunstpreis.sparkassenstiftungen-ka.de).** 5.000 / 3.000 / 2.000 €, ein Werk ab 2025 | **Bereit, Formular öffnet am 12.01.:** [Ordner](karlsruhe-rituale-2027/) | Am 12.01. sofort anmelden |
 | [ ] | 30.01.2027 | **Lesser-Ury-Kunstpreis „Sag mir wo die Blumen sind“.** Öl oder Acryl bis 50 × 70 cm, kein Preisgeld, Ausstellung in München | Offen: Die Blumenbilder im Werkverzeichnis messen 115 × 115 cm | Olaf fragen, ob es ein kleines Blumenbild gibt. Sonst weglassen |
 | [ ] | 05.02.2027, 14 Uhr | **[Kunst am Bau, Bürgerschaftssaal Rostock](https://ovf.wettbewerbe-aktuell.de/de/wettbewerb-63517).** Bewerbungsverfahren mit anschließendem Entwurfswettbewerb, Olaf ist gebürtiger Rostocker | Ausschreibungs-PDF ließ sich nicht laden, Honorar und Unterlagen unbekannt | Kostenlos registrieren, PDF lesen |
