@@ -3,21 +3,20 @@ import { site } from './helpers/site';
 
 test('Ordinal-Detail: Bühne, iframe, Buy-Link, dunkles Theme, kein Preis/Anfrage', async ({ page }, info) => {
   const s = site(info);
+  await page.route('https://ordinals.com/**', (r) => r.fulfill({ contentType: 'text/html', body: 'Werk' }));
+  const artwork = page.waitForRequest('https://ordinals.com/**');
   await page.goto(`/portfolio/${s.work.ordinal}/`);
 
   const stage = page.getByTestId('ordinal-stage');
   await expect(stage).toBeVisible();
   await expect(stage.locator('.ordinal-logo iframe')).toHaveAttribute('title', 'REVEALED');
   await expect(stage).toContainText('Glitch Art');
-  // Das Werk lädt erst nach dem Klick von ordinals.com, vorher steht dort das eigene Standbild.
-  await page.route('https://ordinals.com/**', (r) => r.fulfill({ contentType: 'text/html', body: 'Werk' }));
+  // Das Werk startet ohne Klick: Das iframe steht schon im ausgelieferten HTML.
   const frame = stage.locator('.ordinal-frame');
-  await expect(frame.locator('iframe')).toHaveCount(0);
-  await expect(frame.locator('picture img')).toBeVisible();
-  await expect(stage.locator('.ordinal-hint')).toContainText('ordinals.com');
-  await page.getByTestId('click-to-load-button').click();
   await expect(frame.locator('iframe')).toHaveAttribute('src', /^https:\/\/ordinals\.com\/content\//);
   await expect(frame.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin');
+  await expect(stage.getByRole('button')).toHaveCount(0);
+  expect((await artwork).url()).toContain('/content/');
 
   const buy = page.getByTestId('ordinal-buy');
   await expect(buy).toHaveAttribute('href', /gamma\.io/);

@@ -56,7 +56,7 @@ Ziel: **alles**, was wir in die Seite programmiert haben, gegen Regressionen abs
 - Neue **Nummern-Vergabe**: Plovdiv `2015-10`, wintermärchen `2015-11`, porträt 1 `2016-10`, porträt 2 `2016-11` als Badge.
 
 ### 8. Ordinals (`ordinals.spec`)
-- 5 Ordinal-Detailseiten: schwarze Bühne (`.ordinal-content`), Eyebrow „REVEALED …", Standbild, nach Klick `<iframe>` (ordinals.com), Buy-Link (gamma.io) `target=_blank rel=noopener`.
+- 5 Ordinal-Detailseiten: schwarze Bühne (`.ordinal-content`), Eyebrow „REVEALED …", `<iframe>` (ordinals.com) startet ohne Klick, Buy-Link (gamma.io) `target=_blank rel=noopener`.
 - **Kein** „Unverbindlich anfragen"-Button, **kein** Preis.
 - Dunkles Theme (`body.theme-invert`), Layout `bleed`.
 

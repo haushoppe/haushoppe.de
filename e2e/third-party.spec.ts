@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { site, langOf } from './helpers/site';
 
 // Fremde Anbieter erfahren vom Besuch erst nach einem Klick. Die Datenschutzerklärung sagt das zu.
+// Ausnahmen, die dort genannt sind: die Karte auf der Kontaktseite und die REVEALED-Werke laden sofort.
 function foreignHosts(page: Page): Set<string> {
   const hosts = new Set<string>();
   page.on('request', (r) => {
@@ -26,11 +27,10 @@ test('Kein Kontakt zu fremden Anbietern ohne Klick', async ({ page }, info) => {
     r.fulfill({ json: { enabled: true, clientId: 'test-client', currency: 'EUR', env: 'sandbox' } }),
   );
   const hosts = foreignHosts(page);
-  const digital = `/portfolio/${s.work.ordinal}/`;
   const en = langOf(info) === 'en';
   const category = en ? '/artwork/digital-art/' : '/werke/digitale-kunst/';
   const videosOnWork = en ? '/portfolio/atlantis-4-element-fire-2026/' : '/portfolio/atlantis-4-element-feuer-2026/';
-  for (const path of [s.routes.home, s.routes.videos, s.routes.contact, category, digital, `/portfolio/${s.work.woodcut}/`, videosOnWork]) {
+  for (const path of [s.routes.home, s.routes.videos, category, `/portfolio/${s.work.woodcut}/`, videosOnWork]) {
     const res = await page.goto(path);
     // Eine 404 würde den Test wertlos machen.
     expect(res?.status(), path).toBe(200);
@@ -38,6 +38,11 @@ test('Kein Kontakt zu fremden Anbietern ohne Klick', async ({ page }, info) => {
     await scrollThrough(page);
   }
   expect([...hosts]).toEqual([]);
+
+  await page.route('https://ordinals.com/**', (r) => r.fulfill({ contentType: 'text/html', body: 'Werk' }));
+  await page.goto(`/portfolio/${s.work.ordinal}/`);
+  await scrollThrough(page);
+  expect([...hosts]).toEqual(['ordinals.com']);
 });
 
 test('Videos nennen YouTube und Google vor dem Klick', async ({ page }, info) => {
@@ -50,12 +55,10 @@ test('Videos nennen YouTube und Google vor dem Klick', async ({ page }, info) =>
   }
 });
 
-test('Karte lädt erst nach Klick, der Hinweis nennt Google', async ({ page }, info) => {
+test('Karte steht sofort auf der Kontaktseite', async ({ page }, info) => {
   await page.route('https://www.google.com/**', (r) => r.fulfill({ contentType: 'text/html', body: 'Karte' }));
+  const map = page.waitForRequest(/google\.com\/maps\/embed/);
   await page.goto(site(info).routes.contact);
-  const box = page.getByTestId('click-to-load');
-  await expect(box).toContainText('Google');
-  await expect(box.locator('iframe')).toHaveCount(0);
-  await page.getByTestId('click-to-load-button').click();
-  await expect(box.locator('iframe')).toHaveAttribute('src', /google\.com\/maps\/embed/);
+  await page.locator('iframe.cp-map').scrollIntoViewIfNeeded();
+  await map;
 });
