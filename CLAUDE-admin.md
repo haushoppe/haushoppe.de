@@ -117,7 +117,7 @@ Es gibt **keine** `artworks.json`, `artwork-meta.json`, `artworks-media.json`, `
 `functions/api/` (laufen **nur produktiv** auf Cloudflare — lokal in `preview`/e2e fehlen sie, daher Graceful Degradation):
 
 - **PayPal-Direktkauf (Holzschnitte):** `paypal/config.js` (liefert `enabled` + Client-ID + Umgebung an den Client), `create-order.js`, `capture-order.js`; Helfer `_paypal.js` (PayPal-REST) + `_email.js` (Bestätigung). Fester Preis aus `lib/pricing.ts`, Versand nur **DACH**, Vertragsschluss erst mit Versand. Nach erfolgreicher Zahlung (`COMPLETED` **oder** `PENDING`) Bestätigungs-E-Mail via **Resend**.
-- **Widerruf-Formular:** `widerruf.js` + `_widerruf-email.js` (verschickt die Widerrufserklärung). Missbrauchsschutz: Origin-Check, Soft-Rate-Limit pro IP und **Cloudflare Turnstile** (Widget „haushoppe-widerruf", Managed-Modus; Sitekey via `turnstile-config.js` an den Client, Token-Pflicht fail-closed, sobald `TURNSTILE_SECRET_KEY` gesetzt ist). Lokal ohne Keys bzw. mit den Testkeys aus `.dev.vars.example` läuft das Formular ohne bzw. mit Immer-bestehen-Widget.
+- **Widerruf-Formular:** `widerruf.js` + `_widerruf-email.js`. Zuerst geht der Widerruf an die Galerie (bei einem Fehler ein zweiter Versuch mit demselben `Idempotency-Key`), erst danach die Eingangsbestätigung an den Kunden. Scheitert die Galerie-Mail, bekommt der Kunde keine Bestätigung, sondern den Fehlerhinweis mit der E-Mail-Adresse. Ins Protokoll kommt nur der Versandstatus. Missbrauchsschutz: Origin-Check, Soft-Rate-Limit pro IP und **Cloudflare Turnstile** (Widget „haushoppe-widerruf", Managed-Modus; Sitekey via `turnstile-config.js` an den Client, Token-Pflicht fail-closed, sobald `TURNSTILE_SECRET_KEY` gesetzt ist). Lokal ohne Keys bzw. mit den Testkeys aus `.dev.vars.example` läuft das Formular ohne bzw. mit Immer-bestehen-Widget.
 - **Env (in Cloudflare Pages gesetzt, nicht im Repo):** `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENV` (sandbox/live), `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_TO`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`.
 
 ---
@@ -147,6 +147,7 @@ Arbeitsweise: auf einem **Branch** entwickeln, lokal `npm run build` + `npm run 
 - `e2e/` — Projekte `de`/`en` (Desktop) + `de-mobile`/`en-mobile`; `playwright.config.ts` serviert `dist-de` (:4321) und `dist-art` (:4322) via `e2e/serve.mjs`. Also **erst bauen**, dann `npm run e2e`.
 - **Katalog-Zähler sind bewusste Invarianten** (fangen versehentlichen Datenverlust). Bei jedem neuen/entfernten Werk mitziehen: Gesamtzahl in `e2e/gallery.spec.ts`, Kategorie-Zahl in `e2e/helpers/site.ts`, Holzschnitt-Zahl in `e2e/pricing.spec.ts`.
 - **Sprachspezifische Tests** tragen ein Tag (`@de-only`/`@en-only`) und werden per `grepInvert` aus dem anderen Projekt gefiltert — kein Laufzeit-`test.skip`, keine „skipped"-Meldung.
+- **Widerruf-Function:** `tests/widerruf.test.mjs` (`npm run test:functions`, Teil von `npm run check`) prüft Reihenfolge, zweiten Versuch und Fehlerfälle gegen ein nachgestelltes Resend, ohne echte Mails.
 - `/api/*`-404 im statischen Test-Server ist erwartet (Functions gibt es nur produktiv).
 
 ---

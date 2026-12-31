@@ -86,8 +86,8 @@ export async function onRequestPost({ request, env }) {
   }
 
   const data = { name, orderId, email, works, reason, receivedAt, iso: now.toISOString() };
-  // Erfolg NUR melden, wenn BEIDE Mails (Eingangsbestätigung an den Kunden nach § 356a Abs. 4 +
-  // Kopie an team@haushoppe.de als dauerhafte Ablage) von Resend angenommen wurden. Sonst sieht
+  // Erfolg NUR melden, wenn BEIDE Mails (zuerst die an team@haushoppe.de als dauerhafte Ablage,
+  // dann die Eingangsbestätigung an den Kunden nach § 356a Abs. 4) von Resend angenommen wurden. Sonst sieht
   // der Kunde den Fehlerhinweis mit dem E-Mail-Fallback statt einer falschen Erfolgsmeldung.
   const results = (await sendWithdrawalEmails(env, data, lang).catch(() => null)) || {};
   // Ins Protokoll kommen nur Zeitpunkt und Versandstatus: Die Angaben des Kunden gehören nicht

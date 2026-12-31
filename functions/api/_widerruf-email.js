@@ -7,14 +7,30 @@ function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
-async function sendResend(env, msg) {
+async function sendResend(env, msg, headers = {}) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', ...headers },
     body: JSON.stringify(msg),
   });
   if (!res.ok) throw new Error(`Resend HTTP ${res.status}: ${await res.text()}`);
   return res.json();
+}
+
+const RETRY_DELAY_MS = 500;
+
+// Zwei Versuche mit demselben Idempotency-Key und demselben Inhalt: Hat Resend die erste Mail
+// angenommen und nur die Antwort ging verloren, löst der zweite Versuch keine weitere Mail aus
+// (https://resend.com/docs/dashboard/emails/idempotency-keys). Der Schlüssel ist zufällig und
+// enthält keine Angaben des Kunden.
+async function sendWithRetry(env, msg) {
+  const headers = { 'idempotency-key': `widerruf-galerie/${crypto.randomUUID()}` };
+  try {
+    return await sendResend(env, msg, headers);
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    return sendResend(env, msg, headers);
+  }
 }
 
 const SELLER = {
@@ -64,14 +80,28 @@ ${r('Eingang', `${o.receivedAt} (${o.iso})`)}${r('Name', o.name)}${r('Bestellnum
 </div>`;
 }
 
-// Liefert je Mail das Resend-Ergebnis (customer/merchant) bzw. den Fehler (customerError/
-// merchantError). Der Endpoint meldet dem Kunden nur dann Erfolg, wenn BEIDE Sendungen
-// angenommen wurden — die Kopie an team@haushoppe.de ist die dauerhafte Ablage des Widerrufs.
+// Reihenfolge ist verbindlich: Zuerst geht der Widerruf an die Galerie, das ist seine dauerhafte
+// Ablage. Erst wenn Resend diese Mail angenommen hat, bekommt der Kunde seine Eingangsbestätigung.
+// So hat nie ein Kunde eine Bestätigung für einen Widerruf, von dem die Galerie nichts weiß.
+// Liefert je Mail das Resend-Ergebnis (merchant/customer) bzw. den Fehler (merchantError/
+// customerError). Der Endpoint meldet dem Kunden nur dann Erfolg, wenn BEIDE angenommen wurden.
 export async function sendWithdrawalEmails(env, o, lang) {
   if (!env.RESEND_API_KEY) return { skipped: 'no RESEND_API_KEY' };
   const from = env.MAIL_FROM || 'HAUS HOPPE - Galerie für Bildende Kunst <team@haushoppe.de>';
   const merchant = env.MAIL_TO || 'team@haushoppe.de';
   const results = {};
+  try {
+    results.merchant = await sendWithRetry(env, {
+      from,
+      to: [merchant],
+      reply_to: o.email,
+      subject: `Neuer Widerruf: Bestellung ${o.orderId} (${o.name})`,
+      html: merchantHtml(o),
+    });
+  } catch (e) {
+    results.merchantError = String((e && e.message) || e);
+    return results;
+  }
   try {
     results.customer = await sendResend(env, {
       from,
@@ -85,17 +115,6 @@ export async function sendWithdrawalEmails(env, o, lang) {
     });
   } catch (e) {
     results.customerError = String((e && e.message) || e);
-  }
-  try {
-    results.merchant = await sendResend(env, {
-      from,
-      to: [merchant],
-      reply_to: o.email,
-      subject: `Neuer Widerruf: Bestellung ${o.orderId} (${o.name})`,
-      html: merchantHtml(o),
-    });
-  } catch (e) {
-    results.merchantError = String((e && e.message) || e);
   }
   return results;
 }
